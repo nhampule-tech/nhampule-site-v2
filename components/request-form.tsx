@@ -288,7 +288,7 @@ export default function RequestForm({
               {
                 label: "Prioridade",
                 value:
-                  submittedMeta.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+                  submittedMeta.prioridade === "URGENTE" ? "Urgente" : "Normal",
               },
             ]}
             onNovoPedido={handleResetForm}

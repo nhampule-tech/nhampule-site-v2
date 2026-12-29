@@ -124,7 +124,7 @@ export default function ConsultaFluxo({
             },
             {
               label: "Prioridade",
-              value: pedido.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+              value: pedido.prioridade === "URGENTE" ? "Urgente" : "Normal",
             },
           ]}
           onNovoPedido={handleNovoPedido}

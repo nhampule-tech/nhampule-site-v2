@@ -133,7 +133,7 @@ async function AreaReservadaConsultaLoader({
           },
           {
             label: "Prioridade",
-            value: pedidoInicial.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+            value: pedidoInicial.prioridade === "URGENTE" ? "Urgente" : "Normal",
           },
         ]}
         novoPedidoHref="/marcar-consulta"

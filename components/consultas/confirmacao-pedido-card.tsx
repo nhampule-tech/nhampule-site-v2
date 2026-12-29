@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { Check, CheckCircle2, Copy } from "lucide-react";
 import { formatarDataPt } from "@/lib/format-date";
 
 export type ConfirmacaoResumoLinha = {
@@ -27,6 +27,8 @@ export default function ConfirmacaoPedidoCard({
   onNovoPedido,
   novoPedidoHref = tipo === "diligencia" ? "/pedido-de-diligencia" : "/marcar-consulta",
 }: Props) {
+  const [copiada, setCopiada] = useState(false);
+
   const isDiligencia = tipo === "diligencia";
   const prazoFormatado = prazoLegal ? formatarDataPt(prazoLegal) : "";
   const linhas = [
@@ -41,21 +43,33 @@ export default function ConfirmacaoPedidoCard({
     ? "A diligência ainda não foi apresentada à entidade competente."
     : "A consulta ainda não está marcada.";
   const textoProximoPasso = isDiligencia
-    ? "Vamos analisar a diligência pretendida e eventuais conflitos de interesses. Entraremos em contacto pelo meio indicado. Se pudermos intervir, enviaremos uma proposta em privado."
-    : "Vamos verificar a disponibilidade e eventuais conflitos de interesses. Entraremos em contacto pelo meio indicado. Se pudermos intervir, enviaremos uma proposta em privado.";
+    ? "O escritório analisará a diligência pretendida e a eventual existência de conflitos de interesses. Entraremos em contacto consigo pelo meio indicado e, caso possamos intervir, enviar-lhe-emos uma proposta em privado, para sua apreciação."
+    : "O escritório verificará a disponibilidade e a eventual existência de conflitos de interesses. Entraremos em contacto consigo pelo meio indicado e, caso possamos intervir, enviar-lhe-emos uma proposta em privado, para sua apreciação.";
+
+  async function copiarReferencia() {
+    if (!referencia) return;
+    try {
+      await navigator.clipboard.writeText(referencia);
+    } catch {
+      const temp = document.createElement("textarea");
+      temp.value = referencia;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "absolute";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    setCopiada(true);
+    window.setTimeout(() => setCopiada(false), 2400);
+  }
 
   return (
     <div className="mx-auto max-w-xl overflow-hidden border border-slate-200/90 bg-white text-left shadow-sm hyphens-none">
-      {/* Cabeçalho institucional compacto */}
-      <div className="flex items-center justify-center gap-2.5 bg-[#172B46] px-6 py-4">
-        <Image
-          src="/nhampule-logo-white.png"
-          alt="NHAMPULE"
-          width={346}
-          height={368}
-          className="h-8 w-auto object-contain select-none"
-        />
-        <span className="text-sm font-semibold uppercase tracking-[0.22em] text-white">
+      {/* Faixa institucional apenas com o nome NHAMPULE (o logótipo permanece no cabeçalho do site) */}
+      <div className="flex items-center justify-center bg-[#172B46] px-6 py-4">
+        <span className="text-sm font-semibold uppercase tracking-[0.24em] text-white">
           NHAMPULE
         </span>
       </div>
@@ -102,17 +116,48 @@ export default function ConfirmacaoPedidoCard({
 
         {/* Quadro único compacto */}
         <dl className="mt-6 space-y-2.5 bg-[#F6F6F4] px-5 py-4 text-left text-sm sm:px-6">
-          {linhas.map((item) => (
-            <div
-              key={item.label}
-              className="grid grid-cols-[minmax(96px,40%)_1fr] items-baseline gap-x-4"
-            >
-              <dt className="text-slate-500">{item.label}</dt>
-              <dd className="text-left font-bold text-[#172B46] break-words hyphens-none">
-                {item.value}
-              </dd>
-            </div>
-          ))}
+          {linhas.map((item) => {
+            const isRef = item.label === "Referência";
+            return (
+              <div
+                key={item.label}
+                className="grid grid-cols-[minmax(96px,38%)_1fr] items-baseline gap-x-4"
+              >
+                <dt className="text-slate-500">{item.label}</dt>
+                <dd className="text-left font-bold text-[#172B46] break-words hyphens-none">
+                  {isRef ? (
+                    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{item.value}</span>
+                      <button
+                        type="button"
+                        onClick={copiarReferencia}
+                        aria-label="Copiar referência"
+                        title="Copiar referência"
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-[#172B46]"
+                      >
+                        {copiada ? (
+                          <Check size={14} className="text-emerald-700" aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                        <span className="sr-only">Copiar referência</span>
+                      </button>
+                      {copiada && (
+                        <span
+                          role="status"
+                          className="text-xs font-medium text-emerald-700"
+                        >
+                          Referência copiada
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
 
         {/* Separador dourado + aviso de prazo (condicionado exclusivamente à existência de data) */}
@@ -140,7 +185,7 @@ export default function ConfirmacaoPedidoCard({
 
         {/* Informação complementar */}
         <div className="mt-7 text-left">
-          <h3 className="text-xl font-bold text-[#172B46]">O que acontece a seguir?</h3>
+          <h3 className="text-xl font-bold text-[#172B46]">Próximos passos</h3>
           <p className="mt-2.5 text-left text-sm leading-7 text-slate-700 hyphens-none">
             {textoProximoPasso}
           </p>
