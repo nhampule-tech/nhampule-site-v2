@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { CheckCircle2, Clock3 } from "lucide-react";
 import RequestForm, { type ConsultaCriadaPayload } from "@/components/request-form";
 import AreaReservadaConsulta, {
   type ConsultaOpcaoView,
   type MudancaExemploView,
   type PedidoConsultaResumo,
 } from "@/components/consultas/area-reservada-consulta";
-import { formatarDataPt } from "@/lib/format-date";
+import ConfirmacaoPedidoCard from "@/components/consultas/confirmacao-pedido-card";
 
 export type PropostaViewData = {
   opcoes: ConsultaOpcaoView[];
@@ -36,7 +34,6 @@ export default function ConsultaFluxo({
   const containerRef = useRef<HTMLDivElement>(null);
   const [pedido, setPedido] = useState<PedidoConsultaResumo | null>(pedidoInicial);
   const [proposta, setProposta] = useState<PropostaViewData | null>(propostaInicial);
-  const [mensagemRecepcao, setMensagemRecepcao] = useState<string>("");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
 
   const temPropostaValidada = Boolean(
@@ -67,7 +64,6 @@ export default function ConsultaFluxo({
 
   function handleConsultaCriada(payload: ConsultaCriadaPayload) {
     setPedido(payload.pedido);
-    setMensagemRecepcao(payload.mensagem);
     setFormValues(payload.valoresFormulario);
     if (
       payload.proposta &&
@@ -92,7 +88,6 @@ export default function ConsultaFluxo({
     await fetch("/api/consultas/aceder", { method: "DELETE" }).catch(() => undefined);
     setPedido(null);
     setProposta(null);
-    setMensagemRecepcao("");
     setFormValues({});
     setEtapaProposta("DETALHES");
     setModo("PEDIDO");
@@ -115,98 +110,25 @@ export default function ConsultaFluxo({
           onNovoPedido={handleNovoPedido}
         />
       ) : modo === "RECEBIDO" && pedido ? (
-        <div className="mx-auto max-w-3xl bg-white p-7 md:p-10 space-y-6 border border-[#B69A62]/40">
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A58A55]">
-              Análise pelo escritório
-            </p>
-            <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-              <li className="text-emerald-700">1. Pedido</li>
-              <li aria-hidden="true">/</li>
-              <li className="font-semibold text-[#172B46]">2. Análise pelo escritório</li>
-              <li aria-hidden="true">/</li>
-              <li>3. Resposta privada</li>
-            </ol>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <CheckCircle2 size={24} className="mt-0.5 shrink-0 text-emerald-700" />
-            <div className="space-y-3">
-              <h2 className="text-2xl font-semibold text-[#172B46]">
-                PEDIDO DE CONSULTA RECEBIDO
-              </h2>
-              <p className="text-sm leading-7 text-[#172B46]">
-                {mensagemRecepcao ||
-                  `Recebemos o seu pedido com a referência ${pedido.referencia}.`}
-              </p>
-              <p className="text-sm leading-7 text-slate-600">
-                A consulta ainda não está confirmada. O seu pedido será analisado pelo escritório,
-                tendo em consideração a disponibilidade e eventuais conflitos de interesses.
-              </p>
-              <p className="text-sm leading-7 text-slate-700">
-                <strong>Atenção:</strong> A submissão do pedido não suspende os prazos legais. Caso
-                tenha um prazo próximo, procure assistência jurídica imediata, sem aguardar pela
-                nossa resposta.
-              </p>
-            </div>
-          </div>
-
-          <dl className="grid gap-4 bg-[#F8F8F6] p-5 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs uppercase tracking-wider text-slate-500">Referência</dt>
-              <dd className="mt-1 font-semibold text-[#172B46]">{pedido.referencia}</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wider text-slate-500">Modalidade</dt>
-              <dd className="mt-1 font-semibold text-[#172B46]">
-                {pedido.modalidade === "PRESENCIAL"
+        <ConfirmacaoPedidoCard
+          tipo="consulta"
+          referencia={pedido.referencia}
+          prazoLegal={pedido.prazoLegal || formValues.prazo_legal || ""}
+          linhasResumo={[
+            {
+              label: "Modalidade",
+              value:
+                pedido.modalidade === "PRESENCIAL"
                   ? "Presencialmente em Maputo"
-                  : "Por videoconferência"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wider text-slate-500">Prioridade</dt>
-              <dd className="mt-1 font-semibold text-[#172B46]">
-                {pedido.prioridade === "URGENTE" ? "Consulta urgente" : "Normal"}
-              </dd>
-            </div>
-            {pedido.prazoLegal && (
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-amber-800">
-                  Prazo legal assinalado
-                </dt>
-                <dd className="mt-1 font-semibold text-amber-900">
-                  {formatarDataPt(pedido.prazoLegal)}
-                </dd>
-              </div>
-            )}
-          </dl>
-
-          <div className="flex gap-3 border-l-2 border-[#B69A62] bg-[#F8F8F6] p-4 text-sm leading-6 text-slate-600">
-            <Clock3 size={20} className="mt-0.5 shrink-0 text-[#B69A62]" />
-            <p>
-              Após a análise do pedido, entraremos em contacto consigo pelo meio indicado. Caso
-              possamos intervir, enviar-lhe-emos, em privado, a respectiva proposta de prestação de
-              serviços jurídicos, para sua apreciação.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <Link
-              href="/"
-              className="inline-flex w-full sm:w-auto items-center justify-center bg-[#172B46] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#B69A62] hover:text-[#172B46]"
-            >
-              Voltar à página inicial
-            </Link>
-            <button
-              type="button"
-              onClick={handleNovoPedido}
-              className="inline-flex w-full sm:w-auto items-center justify-center border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-[#172B46] transition hover:border-[#B69A62]"
-            >
-              Enviar outro pedido
-            </button>
-          </div>
-        </div>
+                  : "Por videoconferência",
+            },
+            {
+              label: "Prioridade",
+              value: pedido.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+            },
+          ]}
+          onNovoPedido={handleNovoPedido}
+        />
       ) : (
         <RequestForm
           kind="consulta"

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { Clock3, Lock, ShieldAlert } from "lucide-react";
 import { ServicePageLayout } from "@/components/pages/service-page-layout";
 import ConsultaFluxo from "@/components/consultas/consulta-fluxo";
+import ConfirmacaoPedidoCard from "@/components/consultas/confirmacao-pedido-card";
 import {
   CONSULTA_COOKIE_NAME,
   CONSULTA_SESSION_COOKIE_NAME,
@@ -118,41 +119,25 @@ async function AreaReservadaConsultaLoader({
 
   if (!validadoPeloEscritorio) {
     return (
-      <div className="mx-auto max-w-2xl border border-slate-200 bg-white p-8 md:p-10">
-        <div className="flex items-start gap-3">
-          <Clock3 size={22} className="mt-0.5 shrink-0 text-[#B69A62]" />
-          <div className="space-y-3 text-sm leading-7 text-slate-600">
-            <h2 className="text-xl font-semibold text-[#172B46]">
-              PEDIDO DE CONSULTA RECEBIDO
-            </h2>
-            <p>
-              Recebemos o seu pedido com a referência <strong>{pedidoInicial.referencia}</strong>.
-            </p>
-            <p>
-              A consulta ainda não está confirmada. O seu pedido será analisado pelo escritório,
-              tendo em consideração a disponibilidade e eventuais conflitos de interesses.
-            </p>
-            <p className="text-slate-700">
-              <strong>Atenção:</strong> A submissão do pedido não suspende os prazos legais. Caso
-              tenha um prazo próximo, procure assistência jurídica imediata, sem aguardar pela nossa
-              resposta.
-            </p>
-            <p className="border-l-2 border-[#B69A62] bg-[#F8F8F6] p-4 text-slate-600">
-              Após a análise do pedido, entraremos em contacto consigo pelo meio indicado. Caso
-              possamos intervir, enviar-lhe-emos, em privado, a respectiva proposta de prestação de
-              serviços jurídicos, para sua apreciação.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/marcar-consulta"
-                className="inline-flex border border-[#172B46] px-5 py-3 text-xs font-semibold text-[#172B46] transition hover:bg-slate-50"
-              >
-                Voltar à página de marcação
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ConfirmacaoPedidoCard
+        tipo="consulta"
+        referencia={pedidoInicial.referencia}
+        prazoLegal={pedidoInicial.prazoLegal || ""}
+        linhasResumo={[
+          {
+            label: "Modalidade",
+            value:
+              pedidoInicial.modalidade === "PRESENCIAL"
+                ? "Presencialmente em Maputo"
+                : "Por videoconferência",
+          },
+          {
+            label: "Prioridade",
+            value: pedidoInicial.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+          },
+        ]}
+        novoPedidoHref="/marcar-consulta"
+      />
     );
   }
 

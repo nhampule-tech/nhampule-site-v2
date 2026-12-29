@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { PAGAMENTOS_CONFIG } from "@/lib/consultas/pagamentos-regras";
 import {
@@ -39,6 +40,7 @@ const CAMPOS_LABELS: Array<{ key: string; label: string; maxLen: number }> = [
   { key: "urgency", label: "Grau de urgência", maxLen: 120 },
   { key: "attendance", label: "Preferência de atendimento", maxLen: 80 },
   { key: "fase", label: "Fase do procedimento", maxLen: 140 },
+  { key: "prazo_legal", label: "Prazo legal assinalado", maxLen: 20 },
   { key: "tipo", label: "Tipo de acompanhamento", maxLen: 140 },
   { key: "assunto", label: "Assunto", maxLen: 200 },
   { key: "diligencia", label: "Diligência pretendida", maxLen: 2000 },
@@ -110,17 +112,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const linhas = CAMPOS_LABELS.map(({ key, label, maxLen }) => {
-    const rawValue = limparCampo(body[key], maxLen);
-    return {
-      label,
-      value: /^\d{4}-\d{2}-\d{2}$/.test(rawValue) ? formatarDataPt(rawValue) : rawValue,
-    };
-  }).filter((item) => Boolean(item.value));
+  const referencia =
+    kind === "diligencia"
+      ? `NH-D-${new Date().getFullYear()}-${crypto.randomInt(100000, 999999)}`
+      : "";
+
+  const linhas = [
+    ...(referencia ? [{ label: "Referência", value: referencia }] : []),
+    ...CAMPOS_LABELS.map(({ key, label, maxLen }) => {
+      const rawValue = limparCampo(body[key], maxLen);
+      return {
+        label,
+        value: /^\d{4}-\d{2}-\d{2}$/.test(rawValue) ? formatarDataPt(rawValue) : rawValue,
+      };
+    }).filter((item) => Boolean(item.value)),
+  ];
 
   const submetidoEm = formatarDataHoraPt(new Date(), PAGAMENTOS_CONFIG.fuso_horario);
 
-  const subject = `${TITULOS[kind]} — ${nome}`;
+  const subject = referencia
+    ? `${TITULOS[kind]} — ${referencia} — ${nome}`
+    : `${TITULOS[kind]} — ${nome}`;
   const text = [
     TITULOS[kind],
     `Data/hora do envio: ${submetidoEm} (hora de Maputo)`,
@@ -184,9 +196,12 @@ export async function POST(request: Request) {
       ok: true,
       canal: envio.canal,
       destino: DEFAULT_CONTACTO_GERAL,
+      ...(referencia ? { referencia } : {}),
       mensagem:
-        "Recebemos a sua mensagem. Entraremos em contacto consigo pelo meio indicado. O envio desta mensagem não confirma uma consulta nem suspende prazos.",
+        kind === "diligencia" && referencia
+          ? `Recebemos o seu pedido de diligência com a referência ${referencia}.`
+          : "Recebemos a sua mensagem. Entraremos em contacto consigo pelo meio indicado. O envio desta mensagem não confirma uma consulta nem suspende prazos.",
     },
-    { status: 200 }
+    { status: 200, headers: { "Cache-Control": "no-store" } }
   );
 }

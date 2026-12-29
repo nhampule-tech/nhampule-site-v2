@@ -4,6 +4,7 @@ import { Building2, CalendarDays, Clock3, FileText, Mail, MessageSquare, Phone, 
 import Link from "next/link";
 import type { PedidoConsultaResumo } from "@/components/consultas/area-reservada-consulta";
 import type { PropostaViewData } from "@/components/consultas/consulta-fluxo";
+import ConfirmacaoPedidoCard from "@/components/consultas/confirmacao-pedido-card";
 
 export type RequestFormKind = "consulta" | "diligencia" | "institucional" | "contacto";
 
@@ -52,9 +53,20 @@ export default function RequestForm({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [reference, setReference] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [submittedMeta, setSubmittedMeta] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const confirmationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!submitted) return;
+    const el = confirmationRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < 72 || rect.top > window.innerHeight - 160) {
+      el.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  }, [submitted]);
 
   useEffect(() => {
     if (!autoFocusOnHash) return;
@@ -177,11 +189,11 @@ export default function RequestForm({
             ? result.mensagem
             : `Recebemos o seu pedido com a referência ${String(result.referencia || "")}.`;
 
+        const valoresFormulario: Record<string, string> = {};
+        for (const [k, v] of data.entries()) {
+          valoresFormulario[k] = String(v);
+        }
         if (onConsultaCriada && result?.pedido) {
-          const valoresFormulario: Record<string, string> = {};
-          for (const [k, v] of data.entries()) {
-            valoresFormulario[k] = String(v);
-          }
           onConsultaCriada({
             pedido: result.pedido as PedidoConsultaResumo,
             mensagem: msg,
@@ -191,7 +203,11 @@ export default function RequestForm({
           return;
         }
         setReference(String(result.referencia || ""));
-        setSuccessMessage(msg);
+        setSubmittedMeta({
+          modalidade: String(result?.pedido?.modalidade || valoresFormulario.atendimento || "VIDEO"),
+          prioridade: String(result?.pedido?.prioridade || valoresFormulario.prioridade || "NORMAL"),
+          prazo_legal: String(result?.pedido?.prazoLegal || valoresFormulario.prazo_legal || ""),
+        });
         setSubmitted(true);
         return;
       }
@@ -225,6 +241,15 @@ export default function RequestForm({
         );
         return;
       }
+      if (kind === "diligencia") {
+        setReference(typeof result?.referencia === "string" ? result.referencia : "");
+        setSubmittedMeta({
+          entidade: String(data.get("entidade") || "").trim(),
+          localidade: String(data.get("localidade") || "").trim(),
+          fase: String(data.get("fase") || "").trim(),
+          prazo_legal: String(data.get("prazo_legal") || "").trim(),
+        });
+      }
       setSubmitted(true);
     } catch {
       setError(
@@ -236,62 +261,85 @@ export default function RequestForm({
     }
   }
 
+  function handleResetForm() {
+    setSubmitted(false);
+    setReference("");
+    setSubmittedMeta({});
+    setError("");
+    setFieldErrors({});
+  }
+
   if (submitted) {
+    if (kind === "consulta") {
+      return (
+        <div ref={confirmationRef} className="scroll-mt-24">
+          <ConfirmacaoPedidoCard
+            tipo="consulta"
+            referencia={reference}
+            prazoLegal={submittedMeta.prazo_legal || ""}
+            linhasResumo={[
+              {
+                label: "Modalidade",
+                value:
+                  submittedMeta.modalidade === "PRESENCIAL"
+                    ? "Presencialmente em Maputo"
+                    : "Por videoconferência",
+              },
+              {
+                label: "Prioridade",
+                value:
+                  submittedMeta.prioridade === "URGENTE" ? "Consulta urgente" : "Normal",
+              },
+            ]}
+            onNovoPedido={handleResetForm}
+          />
+        </div>
+      );
+    }
+
+    if (kind === "diligencia") {
+      return (
+        <div ref={confirmationRef} className="scroll-mt-24">
+          <ConfirmacaoPedidoCard
+            tipo="diligencia"
+            referencia={reference || "Em registo"}
+            prazoLegal={submittedMeta.prazo_legal || ""}
+            linhasResumo={[
+              ...(submittedMeta.entidade
+                ? [{ label: "Entidade", value: submittedMeta.entidade }]
+                : []),
+              ...(submittedMeta.localidade
+                ? [{ label: "Localidade", value: submittedMeta.localidade }]
+                : []),
+              {
+                label: "Fase",
+                value: submittedMeta.fase || "Ainda não",
+              },
+            ]}
+            onNovoPedido={handleResetForm}
+          />
+        </div>
+      );
+    }
+
     const title =
-      kind === "consulta"
-        ? "PEDIDO DE CONSULTA RECEBIDO"
-        : kind === "diligencia"
-          ? "Pedido de diligência recebido"
-          : kind === "institucional"
-            ? "Pedido institucional recebido"
-            : "Mensagem recebida";
+      kind === "institucional"
+        ? "Pedido institucional recebido"
+        : "Mensagem recebida";
 
     const body =
-      kind === "consulta"
-        ? successMessage || `Recebemos o seu pedido com a referência ${reference}.`
-        : kind === "diligencia"
-          ? "O pedido chegou ao escritório. A diligência ainda não foi apresentada à entidade competente. Entraremos em contacto para esclarecer os passos seguintes."
-          : kind === "institucional"
-            ? "Contactaremos a pessoa indicada para confirmar o âmbito do trabalho, o prazo e os elementos necessários à análise."
-            : "Recebemos a sua mensagem. Entraremos em contacto consigo pelo meio indicado. O envio desta mensagem não confirma uma consulta nem suspende prazos.";
+      kind === "institucional"
+        ? "Contactaremos a pessoa indicada para confirmar o âmbito do trabalho, o prazo e os elementos necessários à análise."
+        : "Recebemos a sua mensagem. Entraremos em contacto consigo pelo meio indicado. O envio desta mensagem não confirma uma consulta nem suspende prazos.";
 
     return (
-      <div className="border border-[#B69A62]/40 bg-white p-7 md:p-10 space-y-5">
-        {kind === "consulta" && (
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A58A55]">
-              Análise pelo escritório
-            </p>
-            <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-              <li className="text-emerald-700">1. Pedido</li>
-              <li aria-hidden="true">/</li>
-              <li className="font-semibold text-[#172B46]">2. Análise pelo escritório</li>
-              <li aria-hidden="true">/</li>
-              <li>3. Resposta privada</li>
-            </ol>
-          </div>
-        )}
+      <div
+        ref={confirmationRef}
+        className="scroll-mt-24 border border-[#B69A62]/40 bg-white p-7 text-left space-y-5 hyphens-none md:p-10"
+      >
         <h2 className="text-2xl font-semibold text-[#172B46]">{title}</h2>
-        <p className="text-sm leading-7 text-[#172B46]">{body}</p>
-        {kind === "consulta" && (
-          <>
-            <p className="text-sm leading-7 text-slate-600">
-              A consulta ainda não está confirmada. O seu pedido será analisado pelo escritório,
-              tendo em consideração a disponibilidade e eventuais conflitos de interesses.
-            </p>
-            <p className="text-sm leading-7 text-slate-700">
-              <strong>Atenção:</strong> A submissão do pedido não suspende os prazos legais. Caso
-              tenha um prazo próximo, procure assistência jurídica imediata, sem aguardar pela nossa
-              resposta.
-            </p>
-            <p className="border-l-2 border-[#B69A62] bg-[#F8F8F6] p-4 text-sm leading-6 text-slate-600">
-              Após a análise do pedido, entraremos em contacto consigo pelo meio indicado. Caso
-              possamos intervir, enviar-lhe-emos, em privado, a respectiva proposta de prestação de
-              serviços jurídicos, para sua apreciação.
-            </p>
-          </>
-        )}
-        <p className="border-l-2 border-[#B69A62] pl-4 text-sm leading-7 text-slate-600">
+        <p className="text-left text-sm leading-7 text-[#172B46] hyphens-none">{body}</p>
+        <p className="border-l-2 border-[#B69A62] pl-4 text-left text-sm leading-7 text-slate-600 hyphens-none">
           <strong>Segurança das comunicações:</strong> Nunca lhe pediremos o PIN, palavras-passe ou códigos de confirmação. Se receber instruções diferentes das acordadas, suspenda a operação e confirme a informação através de um contacto do escritório que já conheça.
         </p>
       </div>
@@ -315,12 +363,12 @@ export default function RequestForm({
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A58A55]">
                 Pedido
               </p>
-              <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+              <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                 <li className="font-semibold text-[#172B46]">1. Pedido</li>
                 <li aria-hidden="true">/</li>
-                <li>2. Análise pelo escritório</li>
+                <li>2. Análise</li>
                 <li aria-hidden="true">/</li>
-                <li>3. Resposta privada</li>
+                <li>3. Resposta</li>
               </ol>
             </div>
             <div className="grid gap-4 text-xs leading-6 text-slate-600 md:grid-cols-3">
@@ -390,6 +438,10 @@ export default function RequestForm({
             <div><label className="field">Onde deve ser tratada?</label><div className="form-field-control relative block"><FieldIcon type="building" /><input name="entidade" placeholder="Entidade ou serviço, se conhecido" /></div></div>
             {field("Localidade", "building", <input name="localidade" />)}
             <div className="sm:col-span-2">{field("Já iniciou o procedimento?", "document", <select name="fase"><option>Ainda não</option><option>Sim, aguardo resposta</option><option>Recebi um pedido de correcção ou de documentos</option></select>)}</div>
+            <div className="sm:col-span-2">
+              {field("Prazo legal assinalado (se existir)", "calendar", <input type="date" name="prazo_legal" />)}
+              <p className="mt-2 text-sm text-slate-600">Se existir uma data limite ou prazo legal em curso, indique-a aqui.</p>
+            </div>
           </> : kind === "institucional" ? <>
             <div className="sm:col-span-2 scroll-mt-24" id="primeiro-campo">{field("Entidade requerente *", "building", <input name="entidade" required placeholder="Nome da empresa ou instituição" />)}</div>
             <div className="sm:col-span-2">{field("Nome *", "person", <input required name="nome" autoComplete="name" />)}</div>
