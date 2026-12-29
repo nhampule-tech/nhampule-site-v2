@@ -59,14 +59,12 @@ export default function RequestForm({
   const confirmationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!submitted) return;
+    if (!submitted || kind === "consulta" || kind === "diligencia") return;
     const el = confirmationRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < 72 || rect.top > window.innerHeight - 160) {
-      el.scrollIntoView({ behavior: "instant", block: "start" });
-    }
-  }, [submitted]);
+    const targetTop = el.getBoundingClientRect().top + window.scrollY - 78;
+    window.scrollTo({ top: Math.max(0, targetTop), behavior: "instant" });
+  }, [submitted, kind]);
 
   useEffect(() => {
     if (!autoFocusOnHash) return;

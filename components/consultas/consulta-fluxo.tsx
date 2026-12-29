@@ -53,6 +53,7 @@ export default function ConsultaFluxo({
     const key = `${modo}:${etapaProposta}`;
     if (prevTransitionKey.current === key) return;
     prevTransitionKey.current = key;
+    if (modo === "RECEBIDO") return;
 
     const el = containerRef.current;
     if (!el) return;

@@ -53,11 +53,11 @@ export function ServicePageLayout({
                 <div className="pointer-events-none absolute -right-16 -top-16 z-0 h-[390px] w-[390px] rounded-full border border-[#B69A62]/30" />
                 <div className="pointer-events-none absolute -bottom-48 left-1/3 z-0 h-[420px] w-[420px] rounded-full border border-white/10" />
 
-                <div className={`relative z-10 mx-auto grid max-w-7xl ${compact ? "gap-6 py-8 md:gap-10 md:py-10" : "gap-10 py-16 md:gap-12 md:py-20"} px-6 md:grid-cols-[1.2fr_0.8fr] md:items-center md:px-10`}>
+                <div className={`relative z-10 mx-auto grid max-w-7xl ${compact ? "gap-4 py-5 md:gap-10 md:py-10" : "gap-5 py-7 md:gap-12 md:py-20"} px-6 md:grid-cols-[1.2fr_0.8fr] md:items-center md:px-10`}>
                     <div>
                         {eyebrow.trim() && (
-                            <div className="mb-4 flex items-center gap-3">
-                                <span className="h-px w-10 bg-[#B69A62]" />
+                            <div className="mb-2.5 flex items-center gap-3 md:mb-4">
+                                <span className="h-px w-8 bg-[#B69A62] md:w-10" />
                                 <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D6C29B]">
                                     {eyebrow}
                                 </span>
@@ -65,28 +65,28 @@ export function ServicePageLayout({
                         )}
 
                         {headingLevel === "h2" ? (
-                            <h2 className="max-w-3xl text-3xl font-light leading-[1.15] tracking-tight md:text-5xl">
+                            <h2 className="max-w-3xl text-2xl font-light leading-[1.15] tracking-tight sm:text-3xl md:text-5xl">
                                 {title}
                                 {highlight ? <> <span className="font-semibold text-[#C7AD78]">{highlight}</span></> : null}
                             </h2>
                         ) : (
-                            <h1 className="max-w-3xl text-4xl font-light leading-[1.15] tracking-tight md:text-6xl">
+                            <h1 className="max-w-3xl text-[28px] font-light leading-[1.15] tracking-tight sm:text-4xl md:text-6xl">
                                 {title}
                                 {highlight ? <> <span className="font-semibold text-[#C7AD78]">{highlight}</span></> : null}
                             </h1>
                         )}
 
                         {description.trim() && (
-                            <p className="mt-4 max-w-2xl text-base leading-7 text-white/75 md:mt-5 md:text-lg md:leading-8">
+                            <p className="mt-2.5 max-w-2xl text-[15px] leading-6 text-white/75 md:mt-5 md:text-lg md:leading-8">
                                 {description}
                             </p>
                         )}
 
                         {showHeroActions && (
-                            <div className="hero-actions mt-9 flex flex-wrap gap-3">
+                            <div className="hero-actions mt-5 flex flex-wrap gap-3 md:mt-9">
                                 <HeroPrimaryLink
                                     href={primaryHref}
-                                    className="inline-flex items-center gap-3 bg-[#B69A62] px-6 py-4 text-sm font-semibold text-[#172B46] transition hover:bg-white"
+                                    className="inline-flex items-center gap-3 bg-[#B69A62] px-5 py-3 text-sm font-semibold text-[#172B46] transition hover:bg-white md:px-6 md:py-4"
                                 >
                                     {primaryLabel}
                                     <ArrowUpRight size={17} />
@@ -95,7 +95,7 @@ export function ServicePageLayout({
                                 {showSecondaryAction && secondaryHref && (
                                     <Link
                                         href={secondaryHref}
-                                        className="inline-flex items-center gap-3 border border-white/40 px-6 py-4 text-sm font-semibold text-white transition hover:border-[#B69A62] hover:text-[#C7AD78]"
+                                        className="inline-flex items-center gap-3 border border-white/40 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#B69A62] hover:text-[#C7AD78] md:px-6 md:py-4"
                                     >
                                         {secondaryLabel}
                                         <ArrowUpRight size={17} />
@@ -105,18 +105,18 @@ export function ServicePageLayout({
                         )}
                     </div>
 
-                    <div className={`relative z-10 mx-auto flex w-full ${compact ? "max-w-[180px]" : "max-w-[260px]"} flex-col items-center justify-center`}>
+                    <div className={`relative z-10 mx-auto flex w-full ${compact ? "max-w-[96px] md:max-w-[180px]" : "max-w-[116px] md:max-w-[260px]"} flex-col items-center justify-center`}>
                         <div className="relative aspect-square w-full">
                             <div className="absolute inset-0 rounded-full border border-white/10" />
-                            <div className="absolute inset-6 rounded-full border border-[#B69A62]/40" />
-                            <div className="absolute inset-11 rounded-full border border-white/10" />
-                            <div className="absolute inset-0 m-auto h-28 w-28 rounded-full bg-[#B69A62]/10 blur-3xl" />
-                            <div className="absolute inset-0 m-auto flex h-24 w-24 items-center justify-center rounded-full border border-[#B69A62]/60 bg-white/[0.04] text-[#C7AD78]">
+                            <div className="absolute inset-2.5 rounded-full border border-[#B69A62]/40 md:inset-6" />
+                            <div className="absolute inset-5 rounded-full border border-white/10 md:inset-11" />
+                            <div className="absolute inset-0 m-auto h-14 w-14 rounded-full bg-[#B69A62]/10 blur-2xl md:h-28 md:w-28 md:blur-3xl" />
+                            <div className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#B69A62]/60 bg-white/[0.04] text-[#C7AD78] md:h-24 md:w-24 [&_svg]:h-6 [&_svg]:w-6 md:[&_svg]:h-11 md:[&_svg]:w-11">
                                 {icon ?? <Scale size={44} strokeWidth={1} />}
                             </div>
                         </div>
                         {showSectionLogo ? (
-                            <div className="relative z-20 mt-2 h-7 w-[144px] overflow-hidden">
+                            <div className="relative z-20 mt-2 hidden h-7 w-[144px] overflow-hidden md:block">
                                 <img
                                     src="/logo2bg.png"
                                     alt="NHAMPULE"
@@ -124,7 +124,7 @@ export function ServicePageLayout({
                                 />
                             </div>
                         ) : (
-                            <span className="mt-2 text-[10px] uppercase tracking-[0.3em] text-white/40">
+                            <span className="mt-2 hidden text-[10px] uppercase tracking-[0.3em] text-white/40 md:inline">
                                 Nhampule Advocacia
                             </span>
                         )}

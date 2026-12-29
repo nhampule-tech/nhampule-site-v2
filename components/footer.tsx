@@ -86,7 +86,7 @@ const contacts = [
     {
         icon: Clock3,
         label: "",
-        value: "Segunda a Sexta-feira",
+        value: "De segunda a sexta-feira",
         href: undefined,
     },
 ];
@@ -243,7 +243,7 @@ export function Footer() {
 
             {/* Copyright */}
             <div className="border-t border-white/10">
-                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-center sm:flex-row sm:text-left lg:px-8">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 pb-20 pt-6 text-center sm:flex-row sm:pb-6 sm:pr-24 sm:text-left lg:px-8 lg:pr-24">
                     <p className="text-sm text-slate-400">
                         © NHAMPULE.
                         Todos os direitos reservados.
