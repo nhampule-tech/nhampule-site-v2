@@ -1021,7 +1021,7 @@ const CSS_STYLES = `
      .nhampule-services-root .btn-wa-large, .nhampule-services-root .btn-close-secondary { justify-content: center; text-align: center; }
      .nhampule-services-root .liquid-btn { width: 100%; padding: 0 24px; height: 54px; font-size: 0.88rem; }
      .nhampule-services-root .resolve-grid { grid-template-columns: 1fr; }
-     .nhampule-services-root .resolve-card p { text-align: left; hyphens: none; }
+     .nhampule-services-root .resolve-card p { text-align: justify; hyphens: none; }
    }
 
    .nhampule-services-root .header-links-row {

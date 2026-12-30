@@ -84,25 +84,30 @@ export default function ConfirmacaoPedidoCard({
       className="mx-auto max-w-xl scroll-mt-20 border border-slate-200/90 bg-white px-6 pb-8 pt-5 text-left shadow-sm hyphens-none sm:px-9 sm:pb-10 sm:pt-6"
     >
       {/* Indicador simplificado das três etapas (sem repetir a marca NHAMPULE) */}
-      <ol
-        aria-label="Etapas do pedido"
-        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-b border-[#B69A62]/45 pb-4 text-sm"
-      >
-        <li className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-          <CheckCircle2 size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span>Pedido</span>
-        </li>
-        <li aria-hidden="true" className="text-slate-300">
-          /
-        </li>
-        <li className="font-bold text-[#172B46]" aria-current="step">
-          2. Análise
-        </li>
-        <li aria-hidden="true" className="text-slate-300">
-          /
-        </li>
-        <li className="text-slate-400">3. Resposta</li>
-      </ol>
+      <div className="border-b border-[#B69A62]/45 pb-4">
+        <ol
+          aria-label="Etapas do pedido"
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-sm"
+        >
+          <li className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+            <CheckCircle2 size={16} strokeWidth={2.2} aria-hidden="true" />
+            <span>Pedido</span>
+          </li>
+          <li aria-hidden="true" className="text-slate-300">
+            /
+          </li>
+          <li className="font-bold text-[#172B46]" aria-current="step">
+            2. Análise
+          </li>
+          <li aria-hidden="true" className="text-slate-300">
+            /
+          </li>
+          <li className="text-slate-400">3. Resposta</li>
+        </ol>
+        <p className="mt-2 text-center text-[11px] leading-5 text-slate-500 hyphens-none">
+          Estas etapas indicam o percurso habitual do pedido e não são actualizadas em tempo real.
+        </p>
+      </div>
 
       {/* Título principal e nota imediata */}
       <div className="mt-6 text-left">
@@ -121,7 +126,7 @@ export default function ConfirmacaoPedidoCard({
             {titulo}
           </h2>
         </div>
-        <p className="mt-2 pl-10 text-left text-[15px] leading-6 text-[#172B46] hyphens-none">
+        <p className="mt-2 pl-10 text-justify text-[15px] leading-6 text-[#172B46] hyphens-none">
           {subtitulo}
         </p>
       </div>
@@ -182,13 +187,13 @@ export default function ConfirmacaoPedidoCard({
             <p className="mt-1 text-left text-base font-bold text-[#172B46]">
               {prazoFormatado}
             </p>
-            <p className="mt-2 text-left text-sm leading-6 text-[#6E5728] hyphens-none">
+            <p className="mt-2 text-justify text-sm leading-6 text-[#6E5728] hyphens-none">
               O envio do pedido não suspende prazos legais. Procure assistência jurídica de
               imediato, sem aguardar pela nossa resposta.
             </p>
           </div>
         ) : (
-          <p className="text-left text-sm leading-6 text-[#7A612E] hyphens-none">
+          <p className="text-justify text-sm leading-6 text-[#7A612E] hyphens-none">
             O envio do pedido não suspende prazos legais. Se tiver um prazo em curso, procure
             assistência jurídica sem aguardar pela nossa resposta.
           </p>
@@ -198,7 +203,7 @@ export default function ConfirmacaoPedidoCard({
       {/* Informação complementar */}
       <div className="mt-7 text-left">
         <h3 className="text-xl font-bold text-[#172B46]">Próximos passos</h3>
-        <p className="mt-2.5 text-left text-sm leading-7 text-slate-700 hyphens-none">
+        <p className="mt-2.5 text-justify text-sm leading-7 text-slate-700 hyphens-none">
           {textoProximoPasso}
         </p>
       </div>

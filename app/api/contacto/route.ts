@@ -40,7 +40,7 @@ const CAMPOS_LABELS: Array<{ key: string; label: string; maxLen: number }> = [
   { key: "urgency", label: "Grau de urgência", maxLen: 120 },
   { key: "attendance", label: "Preferência de atendimento", maxLen: 80 },
   { key: "fase", label: "Fase do procedimento", maxLen: 140 },
-  { key: "prazo_legal", label: "Prazo legal assinalado", maxLen: 20 },
+  { key: "prazo_legal", label: "Prazo indicado pelo requerente", maxLen: 20 },
   { key: "tipo", label: "Tipo de acompanhamento", maxLen: 140 },
   { key: "assunto", label: "Assunto", maxLen: 200 },
   { key: "diligencia", label: "Diligência pretendida", maxLen: 2000 },

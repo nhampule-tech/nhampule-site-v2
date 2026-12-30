@@ -145,18 +145,9 @@
   blockquote,
   li,
   dd {
-    text-align: left;
+    text-align: justify;
     hyphens: none;
     overflow-wrap: break-word;
-  }
-  @media (min-width: 768px) {
-    p,
-    blockquote,
-    li,
-    dd {
-      text-align: justify;
-      hyphens: none;
-    }
   }
   header p,
   nav p,

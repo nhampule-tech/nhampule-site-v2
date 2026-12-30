@@ -59,12 +59,12 @@ export function construirTabelaDadosHtml(
       const valColor = item.destaque ? "#172B46" : "#1E293B";
       const valWeight = item.destaque ? "700" : "600";
       return `<tr>
-        <td style="padding:10px 14px;background:${bg};border-bottom:1px solid #ECEAE4;color:#64748B;font-size:12px;line-height:1.5;width:38%;vertical-align:top;">${escapeHtml(item.label)}</td>
-        <td style="padding:10px 14px;background:${bg};border-bottom:1px solid #ECEAE4;color:${valColor};font-size:13px;line-height:1.5;font-weight:${valWeight};vertical-align:top;white-space:pre-line;word-break:break-word;">${escapeHtml(item.value)}</td>
+        <td class="email-kv-label" style="padding:10px 12px;background:${bg};border-bottom:1px solid #ECEAE4;color:#64748B;font-size:12px;line-height:1.5;width:40%;vertical-align:top;word-break:break-word;">${escapeHtml(item.label)}</td>
+        <td class="email-kv-value" style="padding:10px 12px;background:${bg};border-bottom:1px solid #ECEAE4;color:${valColor};font-size:13px;line-height:1.5;font-weight:${valWeight};vertical-align:top;white-space:pre-line;word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(item.value)}</td>
       </tr>`;
     })
     .join("");
-  return `<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-left:1px solid #ECEAE4;border-right:1px solid #ECEAE4;margin-top:0;">${rows}</table>`;
+  return `<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;border-left:1px solid #ECEAE4;border-right:1px solid #ECEAE4;margin-top:0;">${rows}</table>`;
 }
 
 export function construirCabecalhoEmailHtml(
@@ -74,18 +74,18 @@ export function construirCabecalhoEmailHtml(
 ): string {
   const logoUrl = obterLogoEmailUrl();
   return `<tr>
-        <td style="background:#172B46;padding:28px 32px;border-bottom:3px solid #B69A62;">
-          <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+        <td class="email-pad-header" style="background:#172B46;padding:24px 26px;border-bottom:3px solid #B69A62;">
+          <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;border-collapse:collapse;">
             <tr>
-              <td width="72" valign="middle" style="padding-right:18px;border-right:1px solid rgba(182,154,98,0.45);">
-                <img src="${escapeHtml(logoUrl)}" alt="NHAMPULE" width="54" height="57" style="display:block;width:54px;height:auto;border:0;outline:none;" />
+              <td width="58" valign="middle" style="padding-right:14px;border-right:1px solid rgba(182,154,98,0.45);">
+                <img src="${escapeHtml(logoUrl)}" alt="NHAMPULE" width="46" height="49" style="display:block;width:46px;height:auto;border:0;outline:none;" />
               </td>
-              <td valign="middle" style="padding-left:18px;">
-                <p style="margin:0;font-size:10px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#D6C29B;">${escapeHtml(subtitulo)}</p>
-                <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;color:#FFFFFF;font-weight:600;letter-spacing:-0.01em;">${escapeHtml(titulo)}</h1>
+              <td valign="middle" style="padding-left:14px;">
+                <p style="margin:0;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#D6C29B;word-break:break-word;">${escapeHtml(subtitulo)}</p>
+                <h1 class="email-title" style="margin:6px 0 0;font-size:18px;line-height:1.3;color:#FFFFFF;font-weight:600;letter-spacing:-0.01em;word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(titulo)}</h1>
                 ${
                   meta
-                    ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.4;color:#CBD5E1;">${escapeHtml(meta)}</p>`
+                    ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:#CBD5E1;word-break:break-word;">${escapeHtml(meta)}</p>`
                     : ""
                 }
               </td>
@@ -101,37 +101,47 @@ export function construirBarraAcoesEmailHtml(params: {
   assuntoResposta?: string;
   etiqueta?: string;
 }): string {
-  const botoes: string[] = [];
   const emailLimpo = normalizarReplyTo(params.email);
+  const waDigits = normalizarTelefoneWa(params.telefone);
+  const linhasBotoes: string[] = [];
+
   if (emailLimpo) {
     const mailto = `mailto:${encodeURIComponent(emailLimpo)}${
       params.assuntoResposta
         ? `?subject=${encodeURIComponent(limparHeader(params.assuntoResposta))}`
         : ""
     }`;
-    botoes.push(
-      `<a href="${escapeHtml(mailto)}" style="display:inline-block;padding:8px 14px;background:#172B46;color:#FFFFFF;font-size:12px;font-weight:600;text-decoration:none;border-radius:2px;margin-right:8px;">Responder por e-mail</a>`
+    linhasBotoes.push(
+      `<tr><td style="padding:0 0 8px;"><a href="${escapeHtml(mailto)}" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#172B46;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por e-mail</a></td></tr>`
     );
   }
-  const waDigits = normalizarTelefoneWa(params.telefone);
   if (waDigits) {
-    botoes.push(
-      `<a href="https://wa.me/${escapeHtml(waDigits)}" style="display:inline-block;padding:8px 14px;background:#25D366;color:#FFFFFF;font-size:12px;font-weight:600;text-decoration:none;border-radius:2px;">WhatsApp do cliente</a>`
+    linhasBotoes.push(
+      `<tr><td style="padding:0 0 ${emailLimpo ? "10px" : "0"};"><a href="https://wa.me/${escapeHtml(waDigits)}" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#1D9E4E;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por WhatsApp</a></td></tr>`
     );
   }
-  if (!params.etiqueta && botoes.length === 0) return "";
+  if (!params.etiqueta && linhasBotoes.length === 0 && !emailLimpo) return "";
+
+  const blocoCopiarEmail = emailLimpo
+    ? `<div style="padding:9px 12px;background:#FFFFFF;border:1px solid #E5E1D9;font-size:12px;line-height:1.5;color:#475569;word-break:break-all;overflow-wrap:anywhere;">
+        <span style="display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748B;margin-bottom:2px;">E-mail do requerente (toque e segure para copiar)</span>
+        <span style="color:#172B46;font-weight:700;user-select:all;-webkit-user-select:all;">${escapeHtml(emailLimpo)}</span>
+      </div>`
+    : "";
+
   return `<tr>
-        <td style="padding:14px 32px;background:#FAF9F6;border-bottom:1px solid #ECEAE4;">
-          <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-            <tr>
-              <td valign="middle" style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#64748B;">
-                ${params.etiqueta ? escapeHtml(params.etiqueta) : ""}
-              </td>
-              <td align="right" valign="middle" style="white-space:nowrap;">
-                ${botoes.join("")}
-              </td>
-            </tr>
-          </table>
+        <td class="email-pad-bar" style="padding:16px 26px;background:#FAF9F6;border-bottom:1px solid #ECEAE4;">
+          ${
+            params.etiqueta
+              ? `<p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#64748B;">${escapeHtml(params.etiqueta)}</p>`
+              : ""
+          }
+          ${
+            linhasBotoes.length > 0
+              ? `<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;border-collapse:collapse;">${linhasBotoes.join("")}</table>`
+              : ""
+          }
+          ${blocoCopiarEmail}
         </td>
       </tr>`;
 }
@@ -139,17 +149,15 @@ export function construirBarraAcoesEmailHtml(params: {
 export function construirRodapeEmailHtml(): string {
   const siteUrl = obterSiteUrlPublica();
   return `<tr>
-        <td style="padding:22px 32px;background:#172B46;border-top:2px solid #B69A62;color:#CBD5E1;font-size:12px;line-height:1.7;">
+        <td class="email-pad-footer" style="padding:20px 26px;background:#172B46;border-top:2px solid #B69A62;color:#CBD5E1;font-size:12px;line-height:1.7;word-break:break-word;overflow-wrap:anywhere;">
           <p style="margin:0;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">NHAMPULE</p>
-          <p style="margin:2px 0 10px;font-size:11px;color:#D6C29B;">Escritório de Advocacia e Solicitadoria Jurídica · Maputo, Moçambique<br />Ordem dos Advogados de Moçambique · Carteira Profissional n.º 1468</p>
-          <p style="margin:0;font-size:12px;color:#E2E8F0;">
-            <a href="mailto:geral@nhampule.com" style="color:#FFFFFF;text-decoration:underline;">geral@nhampule.com</a>
-            <span style="color:#B69A62;padding:0 6px;">·</span>
-            <a href="mailto:consultas@nhampule.com" style="color:#FFFFFF;text-decoration:underline;">consultas@nhampule.com</a>
-            <span style="color:#B69A62;padding:0 6px;">·</span>
-            <a href="https://wa.me/258844486666" style="color:#FFFFFF;text-decoration:underline;">WhatsApp +258 84 448 6666</a>
+          <p style="margin:3px 0 10px;font-size:11px;line-height:1.6;color:#D6C29B;">Escritório de Advocacia e Solicitadoria Jurídica<br />Maputo, Moçambique · OAM n.º 1468</p>
+          <p style="margin:0;font-size:12px;line-height:1.8;color:#E2E8F0;">
+            <a href="mailto:geral@nhampule.com" style="color:#FFFFFF;text-decoration:underline;display:inline-block;">geral@nhampule.com</a><br />
+            <a href="mailto:consultas@nhampule.com" style="color:#FFFFFF;text-decoration:underline;display:inline-block;">consultas@nhampule.com</a><br />
+            <a href="https://wa.me/258844486666" style="color:#FFFFFF;text-decoration:underline;display:inline-block;">WhatsApp +258 84 448 6666</a>
           </p>
-          <p style="margin:8px 0 0;font-size:11px;">
+          <p style="margin:10px 0 0;font-size:11px;">
             <a href="${escapeHtml(siteUrl)}" style="color:#D6C29B;text-decoration:none;">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>
           </p>
         </td>
@@ -171,23 +179,35 @@ export function construirDocumentoEmailHtml(params: {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="x-apple-disable-message-reformatting" />
     <title>${escapeHtml(params.titulo)}</title>
+    <style>
+      @media only screen and (max-width: 560px) {
+        .email-outer { padding: 10px 6px !important; }
+        .email-pad-header { padding: 18px 16px !important; }
+        .email-pad-bar { padding: 14px 16px !important; }
+        .email-pad-body { padding: 20px 16px !important; }
+        .email-pad-footer { padding: 18px 16px !important; }
+        .email-title { font-size: 16px !important; }
+        .email-kv-label { width: 42% !important; padding: 9px 10px !important; font-size: 11px !important; }
+        .email-kv-value { padding: 9px 10px !important; font-size: 12px !important; }
+      }
+    </style>
   </head>
-  <body style="margin:0;padding:0;background:#F4F3EF;font-family:Arial,Helvetica,sans-serif;color:#172B46;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background:#F4F3EF;font-family:Arial,Helvetica,sans-serif;color:#172B46;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(params.preheader)}</div>
-    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#F4F3EF;padding:28px 14px;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;background:#F4F3EF;border-collapse:collapse;">
       <tr>
-        <td align="center">
-          <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:620px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E1D9;border-collapse:collapse;">
+        <td align="center" class="email-outer" style="padding:20px 10px;">
+          <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E1D9;border-collapse:collapse;table-layout:fixed;">
             ${construirCabecalhoEmailHtml(params.subtitulo, params.titulo, params.meta)}
             ${params.barraAcoesHtml ?? ""}
             <tr>
-              <td style="padding:28px 32px;">
+              <td class="email-pad-body" style="padding:24px 26px;word-break:break-word;overflow-wrap:anywhere;">
                 ${params.conteudoHtml}
               </td>
             </tr>
             ${construirRodapeEmailHtml()}
           </table>
-          <p style="max-width:620px;margin:14px auto 0;font-size:11px;line-height:1.5;color:#64748B;text-align:center;">
+          <p style="width:100%;max-width:600px;margin:12px auto 0;padding:0 6px;box-sizing:border-box;font-size:11px;line-height:1.5;color:#64748B;text-align:center;">
             Notificação automática gerada pelo website oficial NHAMPULE. Não partilhe dados confidenciais fora dos canais acordados.
           </p>
         </td>
@@ -236,7 +256,7 @@ function parseEmailList(rawValue: string | undefined, fallback: string[]): strin
         .trim()
         .toLowerCase()
     )
-    .filter((item) => EMAIL_RE.test(item));
+    .filter((item) => EMAIL_RE.test(item) && item.endsWith("@nhampule.com"));
   return parsed.length > 0 ? Array.from(new Set(parsed)) : fallback;
 }
 

@@ -54,17 +54,20 @@ function construirEmailPropostaAceite(dados: {
   exigeRegimeConsumo: boolean;
   submetidoEm: string;
 }): { subject: string; text: string; html: string } {
-  const sufixoPrazo = dados.temPrazoLegal ? " — Prazo indicado" : "";
-  // «Proposta aceite» é utilizado EXCLUSIVAMENTE após aceitação expressa pelo cliente na área privada.
-  const subject = `Proposta aceite — ${dados.referencia} — ${dados.modalidadeLabel} — ${dados.prioridadeLabel}${sufixoPrazo}`;
+  const prefixoUrgente = dados.alertaUrgencia ? "[URGENTE] " : "";
+  const subject = `${prefixoUrgente}Proposta aceite | ${dados.referencia} | ${dados.modalidadeLabel}`;
 
   const linhasTexto = [
     `Proposta privada aceite através da área reservada NHAMPULE.`,
     ``,
     `Referência: ${dados.referencia}`,
     `Data/hora da aceitação: ${dados.submetidoEm} (hora de Maputo)`,
-    dados.alertaUrgencia ? `Prioridade seleccionada: Consulta urgente.` : ``,
-    dados.temPrazoLegal ? `Prazo legal assinalado: ${dados.prazoLegal} (sem alteração da prioridade nem dos honorários).` : ``,
+    dados.alertaUrgencia
+      ? `🔴 Consulta urgente\nO requerente solicitou atendimento com carácter urgente.`
+      : ``,
+    dados.temPrazoLegal
+      ? `🟠 Prazo indicado pelo requerente\n${dados.prazoLegal}. Confirmar a natureza e o vencimento do prazo durante a análise preliminar.`
+      : ``,
     ``,
     `--- DADOS DO CLIENTE ---`,
     `Nome: ${dados.nome}`,
@@ -75,7 +78,7 @@ function construirEmailPropostaAceite(dados: {
     `Prioridade: ${dados.prioridadeLabel}`,
     `Data preferida: ${dados.dataPreferida || "Não indicada"}`,
     `Período preferido: ${dados.periodoPreferido || "Não indicado"}`,
-    `Prazo legal assinalado: ${dados.prazoLegal || "Não indicado"}`,
+    `Prazo indicado pelo requerente: ${dados.prazoLegal || "Não indicado"}`,
     ``,
     `--- CONDIÇÕES ACEITES ---`,
     `Código da opção: ${dados.codigoOpcao}`,
@@ -113,22 +116,22 @@ function construirEmailPropostaAceite(dados: {
 
   const avisosHtml = [
     dados.alertaUrgencia
-      ? `<div style="margin-bottom:12px;padding:12px 16px;background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;font-size:13px;line-height:1.5;color:#991B1B;"><strong>Consulta urgente:</strong> Prioridade urgente seleccionada pelo cliente.</div>`
+      ? `<div style="margin-bottom:12px;padding:12px 14px;background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;font-size:13px;line-height:1.55;color:#991B1B;"><strong>&#128308; Consulta urgente</strong><br />O requerente solicitou atendimento com carácter urgente.</div>`
       : "",
     dados.temPrazoLegal
-      ? `<div style="margin-bottom:12px;padding:12px 16px;background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:13px;line-height:1.5;color:#92400E;"><strong>Prazo legal assinalado:</strong> ${escapeHtml(dados.prazoLegal)} — alerta separado (prioridade: <strong>${escapeHtml(dados.prioridadeLabel)}</strong>).</div>`
+      ? `<div style="margin-bottom:12px;padding:12px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:13px;line-height:1.55;color:#92400E;"><strong>&#128992; Prazo indicado pelo requerente</strong><br />${escapeHtml(dados.prazoLegal)}. Confirmar a natureza e o vencimento do prazo durante a análise preliminar.</div>`
       : "",
   ].join("");
 
   const html = construirDocumentoEmailHtml({
-    preheader: `Proposta aceite — ${dados.referencia} (${dados.codigoOpcao}) — Provisão ${dados.provisaoFmt} MT`,
+    preheader: `${prefixoUrgente}Proposta aceite | ${dados.referencia} (${dados.codigoOpcao}) — Provisão ${dados.provisaoFmt} MT`,
     subtitulo: "NHAMPULE · Proposta Privada Aceite",
-    titulo: `${dados.referencia} — ${dados.modalidadeLabel} (${dados.prioridadeLabel})`,
+    titulo: `${dados.referencia} | ${dados.modalidadeLabel} (${dados.prioridadeLabel})`,
     meta: `Aceite em ${dados.submetidoEm} (hora de Maputo) · Código ${dados.codigoOpcao}`,
     barraAcoesHtml: construirBarraAcoesEmailHtml({
       email: dados.email,
       telefone: dados.telefone,
-      assuntoResposta: `Proposta aceite ${dados.referencia} — NHAMPULE`,
+      assuntoResposta: `Proposta aceite | ${dados.referencia} | ${dados.modalidadeLabel}`,
       etiqueta: "PROPOSTA ACEITE",
     }),
     conteudoHtml: `
@@ -148,7 +151,7 @@ function construirEmailPropostaAceite(dados: {
         { label: "Data preferida", value: dados.dataPreferida || "Não indicada" },
         { label: "Período preferido", value: dados.periodoPreferido || "Não indicado" },
         {
-          label: "Prazo legal assinalado",
+          label: "Prazo indicado pelo requerente",
           value: dados.prazoLegal || "Não indicado",
           destaque: dados.temPrazoLegal,
         },
@@ -306,7 +309,7 @@ export async function POST(request: Request) {
     provisao_confirmada_centavos: limite,
   });
 
-  const modalidadeLabel = modalidade === "VIDEO" ? "Vídeo" : "Presencial";
+  const modalidadeLabel = modalidade === "VIDEO" ? "Videoconferência" : "Presencial";
   const prioridadeLabel = prioridade === "URGENTE" ? "Urgente" : "Normal";
   const temPrazoLegal = Boolean(prazoLegal);
   // Nota interna: prazo legal nunca transforma um pedido Normal em Urgente!
@@ -363,7 +366,7 @@ export async function POST(request: Request) {
       Tema: temaFinal,
       Data_Preferida: dataPreferidaFmt || "Não indicada",
       Periodo_Preferido: periodoPreferido || "Não indicado",
-      Prazo_Legal_Assinalado: prazoLegalFmt || "Não indicado",
+      Prazo_Indicado_Pelo_Requerente: prazoLegalFmt || "Não indicado",
       Honorarios: `${honorariosFmt} MT`,
       Provisao_Prevista: `${provisaoFmt} MT`,
       Saldo_Apos_Consulta: `${saldoFmt} MT`,

@@ -42,10 +42,8 @@ function construirEmailPedidoRecebido(dados: {
   prazoLegal: string;
   submetidoEm: string;
 }): { subject: string; text: string; html: string } {
-  const sufixoPrazo = dados.temPrazoLegal ? " — Prazo indicado" : "";
-  // Nota interna (26 Dez 2026): assunto exacto «Pedido recebido — {referência} — {modalidade} — {prioridade}»
-  // (+ «Prazo indicado» se aplicável). Nunca usar «Proposta aceite» nesta etapa.
-  const subject = `Pedido recebido — ${dados.referencia} — ${dados.modalidadeLabel} — ${dados.prioridadeLabel}${sufixoPrazo}`;
+  const prefixoUrgente = dados.alertaUrgencia ? "[URGENTE] " : "";
+  const subject = `${prefixoUrgente}Pedido de consulta | ${dados.referencia} | ${dados.modalidadeLabel}`;
 
   const linhasTexto = [
     `Novo pedido de consulta recebido através do website NHAMPULE.`,
@@ -53,8 +51,12 @@ function construirEmailPedidoRecebido(dados: {
     `Referência: ${dados.referencia}`,
     `Data/hora do envio: ${dados.submetidoEm} (hora de Maputo)`,
     `Estado: Aguarda análise pelo escritório (proposta ainda NÃO disponibilizada ao requerente).`,
-    dados.alertaUrgencia ? `Prioridade seleccionada: Consulta urgente.` : ``,
-    dados.temPrazoLegal ? `Prazo legal assinalado: ${dados.prazoLegal} (não altera a prioridade nem os honorários).` : ``,
+    dados.alertaUrgencia
+      ? `🔴 Consulta urgente\nO requerente solicitou atendimento com carácter urgente.`
+      : ``,
+    dados.temPrazoLegal
+      ? `🟠 Prazo indicado pelo requerente\n${dados.prazoLegal}. Confirmar a natureza e o vencimento do prazo durante a análise preliminar.`
+      : ``,
     ``,
     `--- DADOS DO PEDIDO ---`,
     `Nome: ${dados.nome}`,
@@ -65,31 +67,32 @@ function construirEmailPedidoRecebido(dados: {
     `Prioridade: ${dados.prioridadeLabel}`,
     `Data preferida: ${dados.dataPreferida || "Não indicada"}`,
     `Período preferido: ${dados.periodoPreferido || "Não indicado"}`,
-    `Prazo legal assinalado: ${dados.prazoLegal || "Não indicado"}`,
+    `Prazo indicado pelo requerente: ${dados.prazoLegal || "Não indicado"}`,
     ``,
-    `Próximos passos (uso interno): verificar contacto, eventuais conflitos de interesses e disponibilidade${dados.modalidadeLabel === "Presencial" ? " (incluindo sala em Maputo)" : ""}. Só após validação deverá enviar a proposta em privado através de ligação individual com prazo de validade.`,
+    `Procedimentos internos`,
+    `Confirmar os dados de contacto do requerente, verificar a disponibilidade e a eventual existência de conflitos de interesses. Caso o escritório possa intervir, remeter ao requerente, em privado, a proposta de honorários e as condições de atendimento.`,
   ].filter((linha, idx, arr) => !(linha === "" && arr[idx - 1] === ""));
 
   const text = linhasTexto.join("\n");
 
   const avisosHtml = [
     dados.alertaUrgencia
-      ? `<div style="margin-bottom:12px;padding:12px 16px;background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;font-size:13px;line-height:1.5;color:#991B1B;"><strong>Consulta urgente:</strong> O requerente seleccionou expressamente a modalidade urgente.</div>`
+      ? `<div style="margin-bottom:12px;padding:12px 14px;background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;font-size:13px;line-height:1.55;color:#991B1B;"><strong>&#128308; Consulta urgente</strong><br />O requerente solicitou atendimento com carácter urgente.</div>`
       : "",
     dados.temPrazoLegal
-      ? `<div style="margin-bottom:12px;padding:12px 16px;background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:13px;line-height:1.5;color:#92400E;"><strong>Prazo legal assinalado:</strong> ${escapeHtml(dados.prazoLegal)} — alerta separado (a prioridade mantém-se <strong>${escapeHtml(dados.prioridadeLabel)}</strong>, sem alteração de honorários).</div>`
+      ? `<div style="margin-bottom:12px;padding:12px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;font-size:13px;line-height:1.55;color:#92400E;"><strong>&#128992; Prazo indicado pelo requerente</strong><br />${escapeHtml(dados.prazoLegal)}. Confirmar a natureza e o vencimento do prazo durante a análise preliminar.</div>`
       : "",
   ].join("");
 
   const html = construirDocumentoEmailHtml({
-    preheader: `${dados.referencia} — ${dados.modalidadeLabel} — ${dados.prioridadeLabel}${sufixoPrazo}`,
-    subtitulo: "NHAMPULE · Pedido Recebido (Análise Pendente)",
-    titulo: `${dados.referencia} — ${dados.modalidadeLabel} (${dados.prioridadeLabel})`,
+    preheader: `${prefixoUrgente}${dados.referencia} | ${dados.modalidadeLabel} | ${dados.prioridadeLabel}`,
+    subtitulo: "NHAMPULE · Pedido de Consulta",
+    titulo: `${dados.referencia} | ${dados.modalidadeLabel} (${dados.prioridadeLabel})`,
     meta: `Recebido em ${dados.submetidoEm} (hora de Maputo) · Código ${dados.codigoOpcao}`,
     barraAcoesHtml: construirBarraAcoesEmailHtml({
       email: dados.email,
       telefone: dados.telefone,
-      assuntoResposta: `Pedido ${dados.referencia} — NHAMPULE`,
+      assuntoResposta: `Pedido de consulta | ${dados.referencia} | ${dados.modalidadeLabel}`,
       etiqueta: dados.alertaUrgencia
         ? "CONSULTA URGENTE"
         : dados.temPrazoLegal
@@ -113,14 +116,18 @@ function construirEmailPedidoRecebido(dados: {
         { label: "Data preferida", value: dados.dataPreferida || "Não indicada" },
         { label: "Período preferido", value: dados.periodoPreferido || "Não indicado" },
         {
-          label: "Prazo legal assinalado",
+          label: "Prazo indicado pelo requerente",
           value: dados.prazoLegal || "Não indicado",
           destaque: dados.temPrazoLegal,
         },
       ])}
-      <div style="margin-top:22px;padding:13px 16px;background:#FAF9F6;border-left:3px solid #B69A62;font-size:12px;line-height:1.6;color:#475569;">
-        <strong>Acção interna (EOAM arts. 66.º, 78.º, 79.º e 81.º):</strong> Verificar contacto, eventuais conflitos de interesses e disponibilidade${dados.modalidadeLabel === "Presencial" ? " (incluindo sala em Maputo)" : ""}. Se o escritório puder intervir, enviar a proposta em privado através de ligação individual com prazo de validade.
+      <div style="margin-top:20px;padding:13px 14px;background:#FAF9F6;border-left:3px solid #B69A62;font-size:12px;line-height:1.65;color:#475569;">
+        <strong style="display:block;margin-bottom:4px;color:#172B46;">Procedimentos internos</strong>
+        Confirmar os dados de contacto do requerente, verificar a disponibilidade e a eventual existência de conflitos de interesses. Caso o escritório possa intervir, remeter ao requerente, em privado, a proposta de honorários e as condições de atendimento.
       </div>
+      <p style="margin:10px 0 0;font-size:11px;line-height:1.5;color:#64748B;">
+        Ao responder pelo comando normal «Responder», remova este bloco de procedimentos internos antes de enviar.
+      </p>
     `,
   });
 
@@ -203,7 +210,7 @@ export async function POST(request: Request) {
     prazoLegal,
   });
 
-  const modalidadeLabel = modalidade === "VIDEO" ? "Vídeo" : "Presencial";
+  const modalidadeLabel = modalidade === "VIDEO" ? "Videoconferência" : "Presencial";
   const prioridadeLabel = prioridade === "URGENTE" ? "Urgente" : "Normal";
   const submetidoEm = formatarDataHoraPt(new Date(), PAGAMENTOS_CONFIG.fuso_horario);
   const dataPreferidaFmt = dataPreferida ? formatarDataPt(dataPreferida) : "";
@@ -239,7 +246,7 @@ export async function POST(request: Request) {
       Referencia: pedido.referencia,
       Modalidade: modalidadeLabel,
       Prioridade: prioridadeLabel,
-      Prazo_Legal_Assinalado: prazoLegalFmt || "Não indicado",
+      Prazo_Indicado_Pelo_Requerente: prazoLegalFmt || "Não indicado",
       Nome: nome,
       Email: email || "Não indicado",
       Telefone: telefone || "Não indicado",

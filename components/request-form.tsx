@@ -336,8 +336,8 @@ export default function RequestForm({
         className="scroll-mt-24 border border-[#B69A62]/40 bg-white p-7 text-left space-y-5 hyphens-none md:p-10"
       >
         <h2 className="text-2xl font-semibold text-[#172B46]">{title}</h2>
-        <p className="text-left text-sm leading-7 text-[#172B46] hyphens-none">{body}</p>
-        <p className="border-l-2 border-[#B69A62] pl-4 text-left text-sm leading-7 text-slate-600 hyphens-none">
+        <p className="text-justify text-sm leading-7 text-[#172B46] hyphens-none">{body}</p>
+        <p className="border-l-2 border-[#B69A62] pl-4 text-justify text-sm leading-7 text-slate-600 hyphens-none">
           <strong>Segurança das comunicações:</strong> Nunca lhe pediremos o PIN, palavras-passe ou códigos de confirmação. Se receber instruções diferentes das acordadas, suspenda a operação e confirme a informação através de um contacto do escritório que já conheça.
         </p>
       </div>
