@@ -100,24 +100,30 @@ export function construirBarraAcoesEmailHtml(params: {
   telefone?: string;
   assuntoResposta?: string;
   etiqueta?: string;
+  respostaUrl?: string;
 }): string {
   const emailLimpo = normalizarReplyTo(params.email);
   const waDigits = normalizarTelefoneWa(params.telefone);
   const linhasBotoes: string[] = [];
 
-  if (emailLimpo) {
-    const mailto = `mailto:${encodeURIComponent(emailLimpo)}${
-      params.assuntoResposta
-        ? `?subject=${encodeURIComponent(limparHeader(params.assuntoResposta))}`
-        : ""
-    }`;
+  if (params.respostaUrl || emailLimpo) {
+    const mailtoFallback = emailLimpo
+      ? `mailto:${encodeURIComponent(emailLimpo)}${
+          params.assuntoResposta
+            ? `?subject=${encodeURIComponent(limparHeader(params.assuntoResposta))}`
+            : ""
+        }`
+      : "";
+    const hrefResposta = params.respostaUrl || mailtoFallback;
     linhasBotoes.push(
-      `<tr><td style="padding:0 0 8px;"><a href="${escapeHtml(mailto)}" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#172B46;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por e-mail</a></td></tr>`
+      `<tr><td style="padding:0 0 8px;"><a href="${escapeHtml(hrefResposta)}"${
+        params.respostaUrl ? ' target="_blank" rel="noopener noreferrer"' : ""
+      } style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#172B46;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por e-mail</a></td></tr>`
     );
   }
   if (waDigits) {
     linhasBotoes.push(
-      `<tr><td style="padding:0 0 ${emailLimpo ? "10px" : "0"};"><a href="https://wa.me/${escapeHtml(waDigits)}" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#1D9E4E;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por WhatsApp</a></td></tr>`
+      `<tr><td style="padding:0 0 ${emailLimpo ? "10px" : "0"};"><a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;background:#1D9E4E;color:#FFFFFF;font-size:13px;font-weight:600;text-align:center;text-decoration:none;border-radius:3px;">Responder por WhatsApp</a></td></tr>`
     );
   }
   if (!params.etiqueta && linhasBotoes.length === 0 && !emailLimpo) return "";

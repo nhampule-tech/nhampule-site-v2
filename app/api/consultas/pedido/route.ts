@@ -25,6 +25,7 @@ import {
   verificarOrigemPermitida,
 } from "@/lib/consultas/email.server";
 import { formatarDataHoraPt, formatarDataPt } from "@/lib/format-date";
+import { gerarUrlRespostaInterna } from "@/lib/consultas/resposta-token.server";
 
 function construirEmailPedidoRecebido(dados: {
   referencia: string;
@@ -84,6 +85,17 @@ function construirEmailPedidoRecebido(dados: {
       : "",
   ].join("");
 
+  const respostaUrl = gerarUrlRespostaInterna({
+    referencia: dados.referencia,
+    nome: dados.nome,
+    email: dados.email,
+    telefone: dados.telefone,
+    modalidade: dados.modalidadeLabel,
+    prioridade: dados.prioridadeLabel,
+    dataPreferida: dados.dataPreferida,
+    prazoLegal: dados.prazoLegal,
+  });
+
   const html = construirDocumentoEmailHtml({
     preheader: `${prefixoUrgente}${dados.referencia} | ${dados.modalidadeLabel} | ${dados.prioridadeLabel}`,
     subtitulo: "NHAMPULE · Pedido de Consulta",
@@ -93,6 +105,7 @@ function construirEmailPedidoRecebido(dados: {
       email: dados.email,
       telefone: dados.telefone,
       assuntoResposta: `Pedido de consulta | ${dados.referencia} | ${dados.modalidadeLabel}`,
+      respostaUrl,
       etiqueta: dados.alertaUrgencia
         ? "CONSULTA URGENTE"
         : dados.temPrazoLegal

@@ -29,6 +29,7 @@ import {
   verificarOrigemPermitida,
 } from "@/lib/consultas/email.server";
 import { formatarDataHoraPt, formatarDataPt } from "@/lib/format-date";
+import { gerarUrlRespostaInterna } from "@/lib/consultas/resposta-token.server";
 
 function construirEmailPropostaAceite(dados: {
   referencia: string;
@@ -123,6 +124,17 @@ function construirEmailPropostaAceite(dados: {
       : "",
   ].join("");
 
+  const respostaUrl = gerarUrlRespostaInterna({
+    referencia: dados.referencia,
+    nome: dados.nome,
+    email: dados.email,
+    telefone: dados.telefone,
+    modalidade: dados.modalidadeLabel,
+    prioridade: dados.prioridadeLabel,
+    dataPreferida: dados.dataPreferida,
+    prazoLegal: dados.prazoLegal,
+  });
+
   const html = construirDocumentoEmailHtml({
     preheader: `${prefixoUrgente}Proposta aceite | ${dados.referencia} (${dados.codigoOpcao}) — Provisão ${dados.provisaoFmt} MT`,
     subtitulo: "NHAMPULE · Proposta Privada Aceite",
@@ -132,6 +144,7 @@ function construirEmailPropostaAceite(dados: {
       email: dados.email,
       telefone: dados.telefone,
       assuntoResposta: `Proposta aceite | ${dados.referencia} | ${dados.modalidadeLabel}`,
+      respostaUrl,
       etiqueta: "PROPOSTA ACEITE",
     }),
     conteudoHtml: `
