@@ -581,3 +581,279 @@ export async function enviarEmailEscritorio(
     tentativas,
   };
 }
+
+export interface RespostaInstitucionalParams {
+  fromEmail: string;
+  fromName: string;
+  toEmail: string;
+  bccEmail?: string;
+  subject: string;
+  text: string;
+  html: string;
+  referencia: string;
+}
+
+export interface RespostaInstitucionalResultado {
+  ok: boolean;
+  canal: "resend" | "smtp" | null;
+  messageId?: string;
+  copiaArquivada: boolean;
+  erro?: string;
+  detalhe?: string;
+}
+
+export function construirEmailRespostaClienteHtml(params: {
+  remetenteEmail: string;
+  remetenteNome: string;
+  tipoAssinatura: "institucional" | "pessoal";
+  referencia?: string;
+  assunto: string;
+  corpoTexto: string;
+}): string {
+  const logoUrl = obterLogoEmailUrl();
+  const siteUrl = obterSiteUrlPublica();
+  const paragrafos = params.corpoTexto
+    .replace(/\r\n/g, "\n")
+    .split(/\n{2,}/)
+    .map((bloco) => bloco.trim())
+    .filter(Boolean);
+
+  const corpoHtml = paragrafos
+    .map((bloco, idx) => {
+      const isUltimo = idx === paragrafos.length - 1;
+      const isAssinatura =
+        bloco.startsWith("Com os melhores cumprimentos,") ||
+        (isUltimo && bloco.includes("NHAMPULE — Advocacia"));
+      const conteudo = escapeHtml(bloco).replace(/\n/g, "<br />");
+      if (isAssinatura) {
+        return `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #E5E1D9;font-size:14px;line-height:1.65;color:#172B46;">${conteudo}</p>`;
+      }
+      return `<p style="margin:${idx === 0 ? "0" : "14px"} 0 0;font-size:14px;line-height:1.7;color:#1E293B;text-align:justify;hyphens:none;">${conteudo}</p>`;
+    })
+    .join("");
+
+  const subtituloTopo =
+    params.tipoAssinatura === "pessoal"
+      ? "Paulino Nhampule · Advogado"
+      : "NHAMPULE · Advocacia & Solicitadoria Jurídica";
+
+  const rodapeIdentidade =
+    params.tipoAssinatura === "pessoal"
+      ? "Paulino Nhampule | Advogado · OAM n.º 1468<br />NHAMPULE — Advocacia & Solicitadoria Jurídica · Maputo, Moçambique"
+      : "NHAMPULE — Advocacia & Solicitadoria Jurídica<br />Maputo, Moçambique";
+
+  return `<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>${escapeHtml(params.assunto)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#F4F3EF;font-family:Arial,Helvetica,sans-serif;color:#172B46;-webkit-font-smoothing:antialiased;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;background:#F4F3EF;border-collapse:collapse;">
+      <tr>
+        <td align="center" style="padding:20px 10px;">
+          <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E1D9;border-collapse:collapse;">
+            <tr>
+              <td style="background:#172B46;padding:22px 26px;border-bottom:3px solid #B69A62;">
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;border-collapse:collapse;">
+                  <tr>
+                    <td width="52" valign="middle" style="padding-right:14px;border-right:1px solid rgba(182,154,98,0.45);">
+                      <img src="${escapeHtml(logoUrl)}" alt="NHAMPULE" width="40" height="43" style="display:block;width:40px;height:auto;border:0;outline:none;" />
+                    </td>
+                    <td valign="middle" style="padding-left:14px;">
+                      <p style="margin:0;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#D6C29B;">${escapeHtml(subtituloTopo)}</p>
+                      ${
+                        params.referencia
+                          ? `<p style="margin:5px 0 0;font-size:14px;font-weight:600;color:#FFFFFF;">Ref. ${escapeHtml(params.referencia)}</p>`
+                          : ""
+                      }
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 26px 26px;word-break:break-word;overflow-wrap:anywhere;">
+                ${corpoHtml}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 26px;background:#172B46;border-top:2px solid #B69A62;color:#CBD5E1;font-size:11px;line-height:1.65;">
+                <p style="margin:0;color:#D6C29B;">${rodapeIdentidade}</p>
+                <p style="margin:6px 0 0;color:#E2E8F0;">
+                  <a href="mailto:${escapeHtml(params.remetenteEmail)}" style="color:#FFFFFF;text-decoration:underline;">${escapeHtml(params.remetenteEmail)}</a>
+                  &nbsp;·&nbsp;
+                  <a href="https://wa.me/258844486666" style="color:#FFFFFF;text-decoration:underline;">+258 84 448 6666</a>
+                  &nbsp;·&nbsp;
+                  <a href="${escapeHtml(siteUrl)}" style="color:#D6C29B;text-decoration:none;">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>
+                </p>
+              </td>
+            </tr>
+          </table>
+          <p style="width:100%;max-width:600px;margin:10px auto 0;font-size:11px;line-height:1.5;color:#64748B;text-align:center;">
+            Esta mensagem é confidencial e destina-se exclusivamente ao destinatário indicado. Se a recebeu por engano, por favor elimine-a e informe o remetente.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/**
+ * Envio autenticado de resposta institucional ao requerente.
+ * Usa EXCLUSIVAMENTE Resend API ou SMTP autenticado (nunca FormSubmit).
+ */
+export async function enviarRespostaInstitucional(
+  params: RespostaInstitucionalParams
+): Promise<RespostaInstitucionalResultado> {
+  const fromEmail = limparHeader(params.fromEmail).toLowerCase();
+  const toEmail = limparHeader(params.toEmail).toLowerCase();
+  const bccEmail = params.bccEmail
+    ? limparHeader(params.bccEmail).toLowerCase()
+    : undefined;
+  const fromHeader = `${limparHeader(params.fromName)} <${fromEmail}>`;
+  const subject = limparHeader(params.subject);
+
+  const apiKey = limparEnv(process.env.RESEND_API_KEY);
+  const smtpHost = limparEnv(process.env.SMTP_HOST);
+  const smtpUser = limparEnv(process.env.SMTP_USER);
+  const smtpPass = limparEnv(process.env.SMTP_PASS);
+  const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
+
+  if (!apiKey && !hasSmtp) {
+    return {
+      ok: false,
+      canal: null,
+      copiaArquivada: false,
+      detalhe: "no_authenticated_provider",
+      erro: "O envio directo ainda não está configurado no servidor (falta RESEND_API_KEY ou credenciais SMTP). Utilize temporariamente as opções de cópia ou abertura no Mail.",
+    };
+  }
+
+  let ultimoDetalhe = "";
+
+  if (apiKey) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 14000);
+    try {
+      const payload: Record<string, unknown> = {
+        from: fromHeader,
+        to: [toEmail],
+        reply_to: fromEmail,
+        subject,
+        text: params.text,
+        html: params.html,
+      };
+      if (bccEmail && EMAIL_RE.test(bccEmail) && bccEmail !== toEmail) {
+        payload.bcc = [bccEmail];
+      }
+
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        signal: controller.signal,
+        body: JSON.stringify(payload),
+      });
+
+      const rawBody = await res.text().catch(() => "");
+      if (res.ok) {
+        let messageId: string | undefined;
+        try {
+          const parsed = JSON.parse(rawBody) as { id?: string };
+          messageId = parsed.id;
+        } catch {
+          messageId = undefined;
+        }
+        return {
+          ok: true,
+          canal: "resend",
+          messageId,
+          copiaArquivada: Boolean(bccEmail && bccEmail !== toEmail),
+        };
+      }
+
+      console.error("[resposta-institucional] Resend falhou:", {
+        status: res.status,
+        from: fromEmail,
+        referencia: params.referencia,
+        body: rawBody.slice(0, 400),
+      });
+      ultimoDetalhe = `resend_http_${res.status}`;
+      const lower = rawBody.toLowerCase();
+      if (res.status === 403 && lower.includes("not verified")) {
+        ultimoDetalhe = "resend_domain_not_verified";
+      } else if (res.status === 401) {
+        ultimoDetalhe = "resend_invalid_api_key";
+      }
+    } catch (err) {
+      console.error("[resposta-institucional] Erro de rede no Resend:", err);
+      ultimoDetalhe = "resend_network_error";
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  if (hasSmtp) {
+    const port = Number(limparEnv(process.env.SMTP_PORT) || "465");
+    const secure = process.env.SMTP_SECURE
+      ? limparEnv(process.env.SMTP_SECURE).toLowerCase() === "true"
+      : port === 465;
+
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port,
+        secure,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+      const info = await transporter.sendMail({
+        from: fromHeader,
+        to: toEmail,
+        replyTo: fromEmail,
+        ...(bccEmail && EMAIL_RE.test(bccEmail) && bccEmail !== toEmail
+          ? { bcc: bccEmail }
+          : {}),
+        subject,
+        text: params.text,
+        html: params.html,
+      });
+      return {
+        ok: true,
+        canal: "smtp",
+        messageId: info.messageId,
+        copiaArquivada: Boolean(bccEmail && bccEmail !== toEmail),
+      };
+    } catch (err) {
+      console.error("[resposta-institucional] SMTP falhou:", {
+        referencia: params.referencia,
+        from: fromEmail,
+        err,
+      });
+      ultimoDetalhe = "smtp_send_error";
+    }
+  }
+
+  let mensagemErro =
+    "Não foi possível enviar a resposta através do servidor autenticado. Verifique a ligação e tente novamente.";
+  if (ultimoDetalhe === "resend_domain_not_verified") {
+    mensagemErro =
+      "O domínio nhampule.com ainda não está verificado no serviço de envio para esta conta remetente.";
+  } else if (ultimoDetalhe === "resend_invalid_api_key") {
+    mensagemErro =
+      "A chave de autenticação do serviço de envio de correio electrónico é inválida.";
+  }
+
+  return {
+    ok: false,
+    canal: null,
+    copiaArquivada: false,
+    detalhe: ultimoDetalhe,
+    erro: mensagemErro,
+  };
+}

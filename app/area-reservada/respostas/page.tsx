@@ -4,11 +4,16 @@ import { Mail } from "lucide-react";
 import { ServicePageLayout } from "@/components/pages/service-page-layout";
 import ModelosRespostaClient from "@/components/consultas/modelos-resposta-client";
 import { validarTokenResposta } from "@/lib/consultas/resposta-token.server";
+import {
+  lerSessaoEscritorioAtual,
+  obterEstadoConfiguracaoAcesso,
+} from "@/lib/consultas/office-auth.server";
+import { listarCorrespondencia } from "@/lib/consultas/correspondencia-store.server";
 
 export const metadata: Metadata = {
-  title: "Modelos de resposta (Uso interno) | NHAMPULE",
+  title: "Área reservada — Respostas institucionais | NHAMPULE",
   description:
-    "Página interna para preparação de respostas institucionais por correio electrónico e WhatsApp Business.",
+    "Área reservada protegida para preparação e envio autenticado de respostas institucionais.",
   robots: {
     index: false,
     follow: false,
@@ -22,6 +27,27 @@ async function RespostasInternasLoader({
 }) {
   const { t } = await searchParams;
   const token = (t ?? "").trim();
+
+  const estadoConfig = obterEstadoConfiguracaoAcesso();
+  const sessao = await lerSessaoEscritorioAtual();
+
+  // Protecção efectiva: não descodifica nem expõe dados do pedido sem sessão válida
+  if (!sessao) {
+    return (
+      <ModelosRespostaClient
+        autenticado={false}
+        requerDefinicaoInicial={estadoConfig.requerDefinicaoInicial}
+        origemConfig={estadoConfig.origem}
+        dadosIniciais={null}
+        registosIniciais={[]}
+        avisoToken={
+          token
+            ? "Após iniciar sessão, os dados do pedido serão carregados automaticamente."
+            : ""
+        }
+      />
+    );
+  }
 
   let dadosIniciais = null;
   let avisoToken = "";
@@ -38,8 +64,17 @@ async function RespostasInternasLoader({
     }
   }
 
+  const registosIniciais = listarCorrespondencia(dadosIniciais?.referencia || undefined);
+
   return (
-    <ModelosRespostaClient dadosIniciais={dadosIniciais} avisoToken={avisoToken} />
+    <ModelosRespostaClient
+      autenticado={true}
+      requerDefinicaoInicial={false}
+      origemConfig={estadoConfig.origem}
+      dadosIniciais={dadosIniciais}
+      registosIniciais={registosIniciais}
+      avisoToken={avisoToken}
+    />
   );
 }
 
@@ -50,9 +85,9 @@ export default function RespostasInternasPage({
 }) {
   return (
     <ServicePageLayout
-      eyebrow="Uso interno"
-      title="Modelos de resposta"
-      description="Prepare respostas institucionais uniformes para correio electrónico ou WhatsApp Business, sem citar a notificação interna."
+      eyebrow="Área reservada"
+      title="Respostas institucionais"
+      description="Prepare, reveja e envie respostas directamente através das contas oficiais da NHAMPULE, com assinatura automática e registo."
       icon={<Mail size={44} strokeWidth={1} />}
       showHeroActions={false}
       compact
@@ -60,8 +95,8 @@ export default function RespostasInternasPage({
       <section className="px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <Suspense
           fallback={
-            <div className="mx-auto max-w-4xl bg-white p-8 text-sm text-slate-600">
-              A carregar modelos de resposta...
+            <div className="mx-auto max-w-4xl border border-slate-200 bg-white p-8 text-sm text-slate-600">
+              A carregar área reservada...
             </div>
           }
         >
